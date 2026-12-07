@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Usage Dog Privacy Policy · Rhythmlag</title>
+<meta name="description" content="How Rhythmlag's Usage Dog for macOS handles data.">
+<meta name="theme-color" content="#F6F0E6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11151C" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='6' y='6' width='88' height='88' rx='22' fill='%23F6EFE6'/%3E%3Cpath d='M70 18H35A18 18 0 0 0 17 36V65A18 18 0 0 0 35 83H65A18 18 0 0 0 83 65V40.5' fill='none' stroke='%230A4CC0' stroke-width='9' stroke-linecap='round'/%3E%3Cpath d='M60.5 30H40.5A12.5 12.5 0 0 0 28 42.5V57.5A12.5 12.5 0 0 0 40.5 70H58A12.5 12.5 0 0 0 70.5 57.5V40.5' fill='none' stroke='%2310B4EC' stroke-width='7.5' stroke-linecap='round'/%3E%3Crect x='68.5' y='25.5' width='16' height='7.5' rx='3.75' fill='%23F4A30E'/%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#F6F0E6;
+  --paper-2:#EFE7DA;
+  --card:#FFFCF7;
+  --ink:#0F1B2D;
+  --ink-2:#445269;
+  --ink-3:#7A8699;
+  --ocean:#0A4CC0;
+  --ocean-hi:#083FA3;
+  --cyan:#10B4EC;
+  --amber:#F4A30E;
+  --rule:rgba(15,27,45,.11);
+  --rule-2:rgba(15,27,45,.07);
+  --shadow-md:0 1px 0 rgba(255,255,255,.8) inset,0 2px 6px rgba(15,27,45,.06),0 18px 40px -18px rgba(15,27,45,.22);
+  --serif:"New York","NewYork",ui-serif,"Iowan Old Style","Apple Garamond",Baskerville,Georgia,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  --radius:18px;
+  --maxw:900px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#11151C;
+    --paper-2:#171C26;
+    --card:#1A202B;
+    --ink:#EDF1F7;
+    --ink-2:#A8B3C5;
+    --ink-3:#6F7D93;
+    --ocean:#4D8DFF;
+    --ocean-hi:#74A8FF;
+    --rule:rgba(237,241,247,.12);
+    --rule-2:rgba(237,241,247,.07);
+    --shadow-md:0 1px 0 rgba(255,255,255,.04) inset,0 18px 40px -18px rgba(0,0,0,.6);
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font:400 16px/1.65 var(--sans);
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--ocean);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--ocean-hi)}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 clamp(18px,4vw,36px)}
+
+header{
+  position:sticky;top:0;z-index:20;
+  background:color-mix(in srgb,var(--paper) 84%,transparent);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--rule-2);
+}
+.nav{display:flex;align-items:center;gap:14px;height:66px}
+.brand{display:flex;align-items:center;gap:11px;color:var(--ink);text-decoration:none}
+.brand span{display:flex;flex-direction:column;line-height:1.1}
+.brand b{font-weight:700;font-size:15.5px;letter-spacing:-.01em}
+.brand small{font-size:11.5px;color:var(--ink-3)}
+.nav-links{margin-left:auto;display:flex;align-items:center;gap:20px;font-size:14px;font-weight:500}
+.nav-links a{color:var(--ink-2);text-decoration:none}
+.nav-links a:hover{color:var(--ink)}
+
+main{padding:clamp(40px,6vw,72px) 0 80px}
+.kicker{
+  font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;
+  color:var(--ink-3);margin-bottom:12px;display:inline-flex;align-items:center;gap:8px;
+}
+.kicker::before{content:"";width:7px;height:7px;border-radius:2px;background:var(--amber)}
+h1{
+  font-family:var(--serif);font-weight:500;
+  font-size:clamp(34px,5vw,52px);line-height:1.06;letter-spacing:-.025em;
+  margin:0 0 12px;
+}
+.effective{color:var(--ink-2);font-size:15.5px;margin:0 0 32px}
+.policy-card{
+  background:var(--card);border:1px solid var(--rule-2);border-radius:var(--radius);
+  box-shadow:var(--shadow-md);padding:clamp(24px,4vw,42px);
+}
+.policy-card p.lead{font-size:17px;color:var(--ink);margin-top:0}
+h2{
+  font-family:var(--serif);font-weight:500;font-size:24px;letter-spacing:-.015em;
+  margin:32px 0 10px;padding-top:24px;border-top:1px solid var(--rule-2);
+}
+.policy-card p{color:var(--ink-2);margin:0 0 14px}
+.actions{
+  margin-top:30px;padding-top:22px;border-top:1px solid var(--rule);
+  display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;
+}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:11px;
+  font:600 14px/1 var(--sans);text-decoration:none;border:1px solid var(--rule);
+  background:var(--paper-2);color:var(--ink);
+}
+.btn:hover{border-color:var(--ink-3);color:var(--ink)}
+footer{
+  border-top:1px solid var(--rule-2);padding:26px 0 40px;font-size:13px;color:var(--ink-3);
+}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="./">
+      <svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true">
+        <rect x="4" y="4" width="92" height="92" rx="22" fill="#F6EFE6"/>
+        <path d="M70 18H35A18 18 0 0 0 17 36V65A18 18 0 0 0 35 83H65A18 18 0 0 0 83 65V40.5" fill="none" stroke="#0A4CC0" stroke-width="8.5" stroke-linecap="round"/>
+        <path d="M60.5 30H40.5A12.5 12.5 0 0 0 28 42.5V57.5A12.5 12.5 0 0 0 40.5 70H58A12.5 12.5 0 0 0 70.5 57.5V40.5" fill="none" stroke="#10B4EC" stroke-width="7.2" stroke-linecap="round"/>
+        <rect x="68.5" y="25.5" width="16" height="7.5" rx="3.75" fill="#F4A30E"/>
+      </svg>
+      <span><b>Usage Dog</b><small>by Rhythmlag</small></span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="./">Overview &amp; Support</a>
+      <a href="https://github.com/EinProfispieler/usage-dog-support/issues/new">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="kicker">Privacy Policy</div>
+    <h1>Usage Dog Privacy Policy</h1>
+    <p class="effective">Effective December 5, 2026</p>
+
+    <article class="policy-card">
+      <p class="lead">This policy describes how Rhythmlag's Usage Dog for macOS handles data.</p>
+
+      <h2>Data on your Mac</h2>
+      <p>Usage Dog stores account labels, settings and cached quota information on your Mac. It uses the macOS Keychain for provider credentials and CLIProxyAPI management keys. You choose the services and accounts you connect. Usage Dog has no Rhythmlag account, cloud quota store, advertising or analytics SDK. Rhythmlag does not receive your provider credentials or quota history from the app. App diagnostic messages stay in the local macOS log.</p>
+
+      <h2>Connected services and purchases</h2>
+      <p>Usage Dog sends authentication and quota requests to the services you choose. Those services receive the credentials and request information needed for sign-in, retrieving usage limits and quota actions you request. If you add a CLIProxyAPI hub, Usage Dog sends the management key, account queries and quota requests to that hub. If you configure a proxy, provider requests use that proxy as configured. Providers, hub operators and proxy operators handle the data they receive under their own privacy terms. Choose services you trust.</p>
+      <p>If you enable local Antigravity quota monitoring, the macOS app reads the quota snapshot from the folder you choose. The optional Terminal Helper refreshes that snapshot on your Mac using the Antigravity CLI. The snapshot remains in the selected folder unless you move or copy it.</p>
+      <p>Apple handles subscription purchases and payments. Usage Dog uses StoreKit to check whether Pro is active and to restore purchases. Rhythmlag does not receive your payment card details.</p>
+
+      <h2>Retention and control</h2>
+      <p>Remove an account or hub in Usage Dog to stop its refreshes and remove its stored sign-in from Usage Dog. For the local Antigravity feed, disconnect it in the app, stop the helper if enabled and delete snapshots you no longer need. Files you export remain under your control. You can also revoke an authorization or request deletion through the provider or hub operator that processed it.</p>
+      <p>If you contact Rhythmlag, we use the information you choose to share to respond. GitHub handles messages submitted through its support channel under the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>. For a question about privacy or removal of information shared with support, use the contact link below and omit sensitive information from the public issue.</p>
+
+      <div class="actions">
+        <a class="btn" href="./">← Contact Usage Dog Support</a>
+        <a href="https://github.com/EinProfispieler/usage-dog-support/issues/new">Open a support issue on GitHub</a>
+      </div>
+    </article>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Rhythmlag · Usage Dog for macOS</span>
+    <a href="./">Back to Usage Dog</a>
+  </div>
+</footer>
+</body>
+</html>

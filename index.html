@@ -1,0 +1,918 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Usage Dog — AI quotas in your Mac menu bar · by Rhythmlag</title>
+<meta name="description" content="Usage Dog is a macOS menu bar app by Rhythmlag that keeps watch over your AI subscription quotas and usage limits — Claude, Codex, Antigravity, Kimi Code, MiniMax, T3 Chat and CLIProxyAPI hubs. Support, FAQ and pricing.">
+<meta name="theme-color" content="#F6F0E6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11151C" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Usage Dog — every AI quota, one glance away">
+<meta property="og:description" content="A calm macOS menu bar app for AI subscription limits. Local Keychain storage. No analytics.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://einprofispieler.github.io/usage-dog-support/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='6' y='6' width='88' height='88' rx='22' fill='%23F6EFE6'/%3E%3Cpath d='M70 18H35A18 18 0 0 0 17 36V65A18 18 0 0 0 35 83H65A18 18 0 0 0 83 65V40.5' fill='none' stroke='%230A4CC0' stroke-width='9' stroke-linecap='round'/%3E%3Cpath d='M60.5 30H40.5A12.5 12.5 0 0 0 28 42.5V57.5A12.5 12.5 0 0 0 40.5 70H58A12.5 12.5 0 0 0 70.5 57.5V40.5' fill='none' stroke='%2310B4EC' stroke-width='7.5' stroke-linecap='round'/%3E%3Crect x='68.5' y='25.5' width='16' height='7.5' rx='3.75' fill='%23F4A30E'/%3E%3C/svg%3E">
+<style>
+/* ==========================================================================
+   Usage Dog · "Porcelain & Ink"
+   Warm porcelain paper, ocean-ink type, a single amber tick.
+   Editorial serif display (New York on macOS) + SF Pro text + SF Mono figures.
+   ========================================================================== */
+:root{
+  --paper:#F6F0E6;
+  --paper-2:#EFE7DA;
+  --card:#FFFCF7;
+  --ink:#0F1B2D;
+  --ink-2:#3A4658;
+  --ink-3:#6B7484;
+  --rule:rgba(15,27,45,.12);
+  --rule-2:rgba(15,27,45,.07);
+  --ocean:#0A4CC0;
+  --ocean-deep:#073A97;
+  --cyan:#10B4EC;
+  --amber:#F4A30E;
+  --amber-ink:#8A5300;
+  --warn:#E5484D;
+  --ok:#1F9D6B;
+  --shadow-sm:0 1px 0 rgba(255,255,255,.7) inset,0 1px 2px rgba(15,27,45,.06),0 2px 8px rgba(15,27,45,.05);
+  --shadow-md:0 1px 0 rgba(255,255,255,.8) inset,0 2px 6px rgba(15,27,45,.06),0 18px 40px -18px rgba(15,27,45,.22);
+  --shadow-lg:0 30px 80px -30px rgba(10,30,70,.45),0 12px 28px -12px rgba(10,30,70,.25);
+  --serif:"New York","NewYork",ui-serif,"Iowan Old Style","Apple Garamond",Baskerville,Georgia,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  --radius:18px;
+  --maxw:1180px;
+  --pop-bg:rgba(250,248,245,.86);
+  --pop-card:rgba(255,255,255,.78);
+  --pop-ink:#1B2230;
+  --pop-sub:#6B7280;
+  --track:rgba(15,27,45,.09);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#11151C;
+    --paper-2:#171C25;
+    --card:#1A202A;
+    --ink:#EEF1F6;
+    --ink-2:#B9C1CE;
+    --ink-3:#8590A1;
+    --rule:rgba(238,241,246,.12);
+    --rule-2:rgba(238,241,246,.06);
+    --ocean:#4D8CFF;
+    --ocean-deep:#2F6FE8;
+    --cyan:#3CC8F5;
+    --amber:#F6B23A;
+    --amber-ink:#F6B23A;
+    --shadow-sm:0 1px 0 rgba(255,255,255,.04) inset,0 1px 2px rgba(0,0,0,.3);
+    --shadow-md:0 1px 0 rgba(255,255,255,.05) inset,0 18px 40px -18px rgba(0,0,0,.6);
+    --shadow-lg:0 30px 80px -30px rgba(0,0,0,.8),0 12px 28px -12px rgba(0,0,0,.5);
+    --pop-bg:rgba(36,40,48,.86);
+    --pop-card:rgba(255,255,255,.06);
+    --pop-ink:#F1F3F7;
+    --pop-sub:#9AA3B2;
+    --track:rgba(255,255,255,.10);
+    color-scheme:dark;
+  }
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:84px}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font:16px/1.6 var(--sans);letter-spacing:-.003em;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  text-rendering:optimizeLegibility;
+}
+/* paper grain */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .24 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark){body::before{mix-blend-mode:screen;opacity:.18}}
+main,header,footer{position:relative;z-index:1}
+a{color:var(--ocean);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+:focus-visible{outline:2.5px solid var(--cyan);outline-offset:3px;border-radius:8px}
+img,svg{display:block}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+.skip{position:absolute;left:16px;top:-60px;z-index:100;background:var(--ink);color:var(--paper);padding:10px 14px;border-radius:10px}
+.skip:focus{top:12px}
+kbd,.mono{font-family:var(--mono);font-feature-settings:"tnum" 1}
+
+/* ---------- Nav ---------- */
+.nav{
+  position:sticky;top:0;z-index:50;
+  background:color-mix(in srgb,var(--paper) 78%,transparent);
+  -webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);
+  border-bottom:1px solid transparent;transition:border-color .25s;
+}
+.nav.scrolled{border-bottom-color:var(--rule)}
+.nav .wrap{display:flex;align-items:center;gap:20px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:650;letter-spacing:-.01em}
+.brand:hover{text-decoration:none}
+.brand small{display:block;font-weight:500;font-size:11.5px;color:var(--ink-3);letter-spacing:.02em;line-height:1}
+.brand b{display:block;font-size:15.5px;line-height:1.15}
+.nav-links{display:flex;gap:4px;margin-left:auto;align-items:center}
+.nav-links a{color:var(--ink-2);font-size:14px;padding:7px 12px;border-radius:999px}
+.nav-links a:hover{background:var(--rule-2);text-decoration:none;color:var(--ink)}
+.nav-links .btn{margin-left:8px;color:#fff}
+.nav-links .btn:hover{color:#fff;background:var(--ocean-deep)}
+@media (max-width:760px){.nav-links a:not(.btn){display:none}}
+
+/* ---------- Buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;gap:10px;border-radius:999px;
+  font:600 15px/1 var(--sans);letter-spacing:-.005em;padding:13px 20px;
+  border:1px solid transparent;cursor:pointer;transition:transform .15s ease,box-shadow .2s ease,background .2s;
+}
+.btn:hover{text-decoration:none;transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn-store{background:#0B0D12;color:#fff;padding:10px 20px 10px 16px;box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 8px 20px -8px rgba(11,13,18,.55)}
+.btn-store svg{width:22px;height:22px;fill:#fff;margin-top:-2px}
+.btn-store span{display:flex;flex-direction:column;gap:3px;text-align:left}
+.btn-store small{font:500 10.5px/1 var(--sans);opacity:.75;letter-spacing:.01em}
+.btn-store strong{font:600 16.5px/1 var(--sans);letter-spacing:-.01em}
+@media (prefers-color-scheme: dark){.btn-store{background:#fff;color:#0B0D12}.btn-store svg{fill:#0B0D12}}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--rule)}
+.btn-ghost:hover{background:var(--card);box-shadow:var(--shadow-sm)}
+.btn-sm{padding:8px 14px;font-size:13.5px}
+.btn-primary{background:var(--ocean);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.2) inset,0 10px 24px -10px var(--ocean)}
+.btn-primary:hover{background:var(--ocean-deep)}
+
+/* ---------- Hero ---------- */
+.hero{padding:64px 0 40px;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:56px;align-items:center}
+@media (max-width:980px){.hero-grid{grid-template-columns:1fr;gap:48px}}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border-radius:999px;
+  background:var(--card);box-shadow:var(--shadow-sm);border:1px solid var(--rule-2);
+  font:600 12.5px/1 var(--sans);color:var(--ink-2);letter-spacing:.01em;
+}
+.eyebrow .pill{display:inline-flex;align-items:center;gap:5px;background:var(--ink);color:var(--paper);border-radius:999px;padding:4px 8px 4px 6px;font-size:11.5px}
+.eyebrow .pill svg{width:12px;height:12px;fill:currentColor;margin-top:-1px}
+h1{
+  font-family:var(--serif);font-weight:500;font-size:clamp(44px,6.4vw,82px);line-height:.98;letter-spacing:-.028em;
+  margin:26px 0 22px;color:var(--ink);text-wrap:balance;
+}
+h1 em{font-style:italic;color:var(--ocean);font-weight:400}
+h1 .tick{display:inline-block;width:.42em;height:.17em;border-radius:99px;background:var(--amber);vertical-align:.62em;margin-left:.06em}
+.lede{font-size:clamp(17px,1.6vw,19.5px);line-height:1.55;color:var(--ink-2);max-width:34em;margin:0 0 32px;text-wrap:pretty}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.cta-note{margin:18px 0 0;font-size:13.5px;color:var(--ink-3)}
+.cta-note b{color:var(--ink-2);font-weight:600}
+
+.spec{
+  margin:56px 0 0;display:grid;grid-template-columns:repeat(4,1fr);
+  border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);
+}
+.spec div{padding:16px 18px 16px 0}
+.spec div + div{padding-left:18px;border-left:1px solid var(--rule)}
+.spec dt{font:600 10.5px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px}
+.spec dd{margin:0;font-family:var(--serif);font-size:19px;letter-spacing:-.01em;color:var(--ink)}
+@media (max-width:760px){.spec{grid-template-columns:1fr 1fr}.spec div:nth-child(3){padding-left:0;border-left:0}.spec div:nth-child(n+3){border-top:1px solid var(--rule)}}
+
+/* ---------- Desktop scene / popover mockup ---------- */
+.scene{
+  position:relative;border-radius:22px;aspect-ratio:1/1.02;min-height:560px;
+  background:
+    radial-gradient(120% 80% at 85% 0%,#BFD7F6 0%,transparent 55%),
+    radial-gradient(90% 70% at 0% 100%,#F3D9B5 0%,transparent 60%),
+    linear-gradient(160deg,#DCE6F2 0%,#EADFCF 100%);
+  box-shadow:var(--shadow-lg),0 0 0 1px rgba(15,27,45,.08);
+  overflow:hidden;isolation:isolate;
+}
+@media (prefers-color-scheme: dark){
+  .scene{background:
+    radial-gradient(120% 80% at 85% 0%,#1C3D73 0%,transparent 55%),
+    radial-gradient(90% 70% at 0% 100%,#4A3418 0%,transparent 60%),
+    linear-gradient(160deg,#141B28 0%,#1E1A16 100%);
+    box-shadow:var(--shadow-lg),0 0 0 1px rgba(255,255,255,.06)}
+}
+.scene::after{
+  content:"";position:absolute;inset:-20%;z-index:-1;opacity:.55;
+  background:
+    radial-gradient(40% 30% at 30% 40%,rgba(16,180,236,.25),transparent 70%),
+    radial-gradient(35% 25% at 70% 75%,rgba(10,76,192,.22),transparent 70%);
+  filter:blur(10px);
+}
+.menubar{
+  height:30px;display:flex;align-items:center;gap:16px;padding:0 14px;
+  background:rgba(255,255,255,.42);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);
+  font:500 13px/1 var(--sans);color:#141821;border-bottom:1px solid rgba(255,255,255,.35);
+}
+@media (prefers-color-scheme: dark){.menubar{background:rgba(20,22,28,.5);color:#EEF1F6;border-bottom-color:rgba(255,255,255,.06)}}
+.menubar .apple{width:14px;height:14px;fill:currentColor;margin-top:-2px}
+.menubar .appname{font-weight:700}
+.menubar .m-right{margin-left:auto;display:flex;align-items:center;gap:14px}
+.menubar .m-right > svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7}
+.tray{
+  display:flex;align-items:center;gap:6px;padding:3px 7px;border-radius:6px;border:0;background:transparent;
+  font:600 12.5px/1 var(--mono);color:inherit;cursor:pointer;
+}
+.tray[aria-expanded="true"]{background:rgba(15,27,45,.14)}
+@media (prefers-color-scheme: dark){.tray[aria-expanded="true"]{background:rgba(255,255,255,.16)}}
+.tray svg{width:15px;height:15px}
+.clock{font-variant-numeric:tabular-nums}
+@media (max-width:520px){.menubar .hide-sm{display:none}}
+
+.popover{
+  position:absolute;top:40px;right:clamp(10px,6%,44px);width:min(360px,calc(100% - 48px));
+  border-radius:16px;background:rgba(28,29,32,.96);color:#F3F4F6;
+  -webkit-backdrop-filter:blur(30px) saturate(1.6);backdrop-filter:blur(30px) saturate(1.6);
+  box-shadow:0 0 0 .5px rgba(255,255,255,.14),0 24px 60px -16px rgba(10,25,60,.55),0 8px 18px -8px rgba(10,25,60,.3);
+  transform-origin:88% -10px;transition:opacity .22s ease,transform .26s cubic-bezier(.2,.9,.3,1.2);
+  font-size:12.5px;line-height:1.35;overflow:visible;
+}
+.popover.closed{opacity:0;transform:scale(.94) translateY(-6px);pointer-events:none}
+.ud-rail{
+  position:absolute;left:-40px;top:14px;width:40px;display:flex;flex-direction:column;align-items:flex-end;gap:5px;
+}
+.ud-rail button{
+  width:32px;height:30px;margin-right:6px;border-radius:8px;border:.5px solid rgba(255,255,255,.14);
+  background:rgba(32,34,38,.94);color:#9CA3AF;display:grid;place-items:center;cursor:pointer;position:relative;
+  padding:0;transition:width .15s ease,margin-right .15s ease,background .15s ease;
+}
+.ud-rail button::before{
+  content:"";position:absolute;left:3px;top:5px;bottom:5px;width:2.5px;border-radius:2px;background:transparent;
+}
+.ud-rail button[data-accent="amber"]::before{background:#F59E0B}
+.ud-rail button[data-accent="green"]::before{background:#22C55E}
+.ud-rail button[data-accent="purple"]::before{background:#A855F7}
+.ud-rail button[aria-pressed="true"]{
+  width:38px;margin-right:0;border-radius:8px 0 0 8px;border-right:0;
+  background:rgba(41,43,48,.98);color:#F9FAFB;
+}
+.ud-rail svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.ud-topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:9px 14px 4px;font-size:11.5px;color:#9CA3AF;font-weight:500;
+}
+.pop-list{padding:2px 12px 6px;max-height:386px;overflow-y:auto;scrollbar-width:thin}
+.ud-sec{margin-bottom:10px}
+.ud-sec[hidden]{display:none}
+.ud-sec-head{
+  display:flex;align-items:center;gap:6px;padding:4px 2px 6px;
+}
+.ud-sec-title{font-weight:700;font-size:15px;color:#F9FAFB;letter-spacing:-.01em}
+.ud-gear{width:14px;height:14px;color:#9CA3AF;opacity:.8}
+.ud-sec-right{margin-left:auto;display:flex;align-items:center;gap:8px;color:#9CA3AF}
+.ud-card{
+  background:rgba(41,43,48,.88);border:1px solid rgba(255,255,255,.07);
+  border-radius:12px;padding:10px 11px;display:flex;flex-direction:column;gap:10px;
+}
+.ud-acct-head{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.ud-mail{font-size:12px;font-weight:600;color:#E5E7EB;letter-spacing:-.01em}
+.ud-warn{color:#F59E0B;font-size:11px;line-height:1}
+.ud-tier{
+  margin-left:auto;font-size:10.5px;font-weight:600;color:#D1D5DB;
+  background:rgba(255,255,255,.08);padding:2px 8px;border-radius:999px;white-space:nowrap;
+}
+.ud-row{
+  display:grid;grid-template-columns:86px 1fr 34px 48px;align-items:center;gap:8px;
+  font-size:11.5px;line-height:1.4;
+}
+.ud-row-lbl{color:#E5E7EB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ud-row-lbl.dim{color:#6B7280}
+.ud-track{
+  position:relative;height:7px;border-radius:999px;background:rgba(255,255,255,.1);overflow:visible;
+}
+.ud-fill{
+  height:100%;border-radius:999px;background:#C4C7CE;transition:width .7s cubic-bezier(.2,.8,.2,1);
+}
+.ud-fill.amber{background:#F59E0B}
+.ud-fill.red{background:#EF4444}
+.ud-pace{
+  position:absolute;top:-2px;bottom:-2px;width:2px;border-radius:1px;background:#F3F4F6;opacity:.85;
+}
+.ud-pct{text-align:right;font-family:var(--mono);font-size:11.5px;color:#D1D5DB;font-variant-numeric:tabular-nums}
+.ud-pct.amber{color:#F59E0B}
+.ud-pct.red{color:#EF4444}
+.ud-rst{text-align:right;font-size:11px;color:#9CA3AF;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ud-rst.red{color:#EF4444}
+.pop-foot{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:8px 14px 10px;border-top:.5px solid rgba(255,255,255,.08);font-size:11.5px;color:#9CA3AF;
+}
+.ud-refresh-btn{
+  display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:#D1D5DB;
+  font:500 11.5px/1 var(--sans);cursor:pointer;padding:4px 6px;border-radius:6px;
+}
+.ud-refresh-btn:hover{background:rgba(255,255,255,.08)}
+.ud-refresh-btn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.ud-refresh-btn.spin svg{animation:spin .8s cubic-bezier(.4,.1,.3,1)}
+.ud-more-btn{
+  width:24px;height:24px;border-radius:50%;border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.06);color:#D1D5DB;display:grid;place-items:center;cursor:default;
+}
+.scene-caption{position:absolute;left:18px;bottom:16px;margin:0;font:500 11.5px/1.3 var(--sans);color:rgba(15,27,45,.62);max-width:46%}
+@media (prefers-color-scheme: dark){.scene-caption{color:rgba(238,241,246,.55)}}
+.scene-caption b{font-weight:650}
+@media (max-width:520px){.scene{min-height:540px;aspect-ratio:auto}.scene-caption{display:none}}
+@media (max-width:980px) and (min-width:521px){.scene{aspect-ratio:auto;min-height:560px}}
+
+/* ---------- Providers strip ---------- */
+.providers{padding:30px 0 10px}
+.providers .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:center}
+.providers .lbl{font:600 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-right:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 13px 7px 8px;border-radius:999px;background:var(--card);border:1px solid var(--rule-2);box-shadow:var(--shadow-sm);font-size:13.5px;font-weight:550;color:var(--ink)}
+.chip .mark{width:20px;height:20px;border-radius:6px;font-size:9.5px}
+.fine{font-size:12px;color:var(--ink-3);text-align:center;margin:14px auto 0;max-width:60em}
+
+/* ---------- Sections ---------- */
+section.block{padding:112px 0 24px}
+.sec-head{display:grid;grid-template-columns:200px minmax(0,1fr);gap:40px;margin-bottom:48px;align-items:end}
+@media (max-width:860px){.sec-head{grid-template-columns:1fr;gap:14px}}
+.sec-no{font:500 13px/1.3 var(--mono);color:var(--ink-3);border-top:1px solid var(--ink);padding-top:12px;letter-spacing:.02em}
+.sec-no b{display:block;color:var(--ink);font-family:var(--sans);font-weight:650;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-top:4px}
+h2{font-family:var(--serif);font-weight:500;font-size:clamp(34px,4.4vw,54px);line-height:1.04;letter-spacing:-.024em;margin:0;text-wrap:balance}
+h2 em{font-style:italic;color:var(--ocean);font-weight:400}
+.sec-sub{font-size:17.5px;color:var(--ink-2);margin:16px 0 0;max-width:38em;text-wrap:pretty}
+h3{font-size:19px;letter-spacing:-.015em;line-height:1.25;margin:0 0 8px;font-weight:650}
+
+/* features */
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media (max-width:900px){.features{grid-template-columns:1fr}}
+.feature{
+  position:relative;background:var(--card);border-radius:var(--radius);padding:28px 26px 26px;
+  border:1px solid var(--rule-2);box-shadow:var(--shadow-md);overflow:hidden;
+}
+.feature p{margin:0;color:var(--ink-2);font-size:15.5px}
+.feature .art{height:132px;margin:-6px -4px 22px;border-radius:12px;background:var(--paper-2);display:grid;place-items:center;position:relative;overflow:hidden;border:1px solid var(--rule-2)}
+.feature .num{position:absolute;top:22px;right:24px;font:500 12px/1 var(--mono);color:var(--ink-3);z-index:1}
+.feature ul{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:7px}
+.feature li{font-size:14px;color:var(--ink-2);display:flex;gap:9px;align-items:flex-start}
+.feature li::before{content:"";flex:none;width:6px;height:6px;border-radius:2px;margin-top:8px;background:var(--amber)}
+
+.mini-bars{width:78%;display:grid;gap:10px}
+.mini-bars div{display:grid;grid-template-columns:22px 1fr 34px;gap:9px;align-items:center;font:600 10.5px/1 var(--mono);color:var(--ink-3)}
+.mini-bars .mark{width:22px;height:22px;font-size:9.5px}
+.mini-bars span.b{height:7px;border-radius:9px;background:var(--rule);overflow:hidden}
+.mini-bars span.b i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--ocean),var(--cyan))}
+.keychain{display:flex;align-items:center;gap:14px}
+.keychain .k{width:62px;height:62px;border-radius:16px;background:linear-gradient(180deg,#F5F7FA,#D9DEE6);box-shadow:0 1px 0 #fff inset,0 6px 14px -6px rgba(15,27,45,.35);display:grid;place-items:center}
+@media (prefers-color-scheme: dark){.keychain .k{background:linear-gradient(180deg,#3A414D,#262B34);box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 6px 14px -6px rgba(0,0,0,.6)}}
+.keychain .k svg{width:30px;height:30px;fill:none;stroke:var(--ocean);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.keychain .lines{display:grid;gap:7px}
+.keychain .lines span{display:block;height:8px;border-radius:9px;background:var(--rule)}
+.keychain .lines span:nth-child(1){width:110px;background:color-mix(in srgb,var(--ocean) 35%,transparent)}
+.keychain .lines span:nth-child(2){width:84px}
+.keychain .lines span:nth-child(3){width:96px}
+.keychain .lines em{font:500 10.5px/1 var(--mono);color:var(--ink-3);font-style:normal}
+.zero{font-family:var(--serif);font-size:84px;line-height:1;letter-spacing:-.04em;color:var(--ink);position:relative;margin-top:-14px}
+.zero::after{content:"";position:absolute;left:-14%;right:-14%;top:52%;height:3px;border-radius:3px;background:var(--amber);transform:rotate(-14deg)}
+.zero-cap{position:absolute;bottom:12px;left:0;right:0;text-align:center;font:600 10px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
+
+.also{margin-top:22px;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule)}
+.also div{padding:22px 22px 6px 0}
+.also div + div{padding-left:22px;border-left:1px solid var(--rule)}
+.also h4{margin:0 0 6px;font-size:14.5px;font-weight:650;letter-spacing:-.01em}
+.also p{margin:0;font-size:14px;color:var(--ink-2)}
+.also code{font-family:var(--mono);font-size:.9em}
+@media (max-width:900px){.also{grid-template-columns:1fr 1fr}.also div:nth-child(3){padding-left:0;border-left:0}}
+@media (max-width:560px){.also{grid-template-columns:1fr}.also div + div{padding-left:0;border-left:0;border-top:1px solid var(--rule)}}
+
+/* ---------- Pricing ---------- */
+.price-toggle{display:inline-flex;padding:4px;border-radius:999px;background:var(--paper-2);border:1px solid var(--rule-2);margin-bottom:22px}
+.price-toggle button{border:0;background:transparent;font:600 13.5px/1 var(--sans);color:var(--ink-2);padding:9px 16px;border-radius:999px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.price-toggle button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:var(--shadow-sm)}
+.save{font:700 10.5px/1 var(--sans);letter-spacing:.04em;color:var(--amber-ink);background:color-mix(in srgb,var(--amber) 22%,transparent);padding:4px 6px;border-radius:6px}
+.plans{display:grid;grid-template-columns:1fr 1.12fr;gap:18px;align-items:stretch}
+@media (max-width:860px){.plans{grid-template-columns:1fr}}
+.plan-card{background:var(--card);border-radius:22px;padding:32px 30px 28px;border:1px solid var(--rule-2);box-shadow:var(--shadow-md);display:flex;flex-direction:column}
+.plan-card .tier{font:650 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.plan-card .amount{font-family:var(--serif);font-size:64px;line-height:1;letter-spacing:-.04em;margin:18px 0 6px;display:flex;align-items:baseline;gap:8px}
+.plan-card .amount small{font-family:var(--sans);font-size:15px;letter-spacing:0;color:var(--ink-3);font-weight:500}
+.plan-card .desc{color:var(--ink-2);margin:0 0 22px;font-size:15.5px}
+.plan-card ul{list-style:none;margin:0 0 28px;padding:22px 0 0;border-top:1px solid var(--rule);display:grid;gap:11px}
+.plan-card li{display:flex;gap:11px;font-size:15px;color:var(--ink)}
+.plan-card li svg{flex:none;width:18px;height:18px;margin-top:2px;fill:none;stroke:var(--ocean);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.plan-card .foot{margin-top:auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.plan-card .foot p{margin:0;font-size:12.5px;color:var(--ink-3)}
+.plan-pro{
+  position:relative;color:#F4F7FC;border:0;
+  background:
+    radial-gradient(120% 90% at 100% 0%,rgba(16,180,236,.35),transparent 55%),
+    linear-gradient(165deg,#0C4FC4 0%,#08347F 70%,#062A68 100%);
+  box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 30px 60px -28px rgba(8,52,127,.75);
+}
+.plan-pro .tier{color:rgba(244,247,252,.7)}
+.plan-pro .amount small,.plan-pro .foot p{color:rgba(244,247,252,.68)}
+.plan-pro .desc{color:rgba(244,247,252,.85)}
+.plan-pro ul{border-top-color:rgba(255,255,255,.16)}
+.plan-pro li{color:#F4F7FC}
+.plan-pro li svg{stroke:#F6B23A}
+.plan-pro .badge{position:absolute;top:26px;right:26px;display:inline-flex;align-items:center;gap:6px;font:650 11.5px/1 var(--sans);padding:7px 10px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18)}
+.plan-pro .badge i{width:14px;height:6px;border-radius:9px;background:#F6B23A;display:block}
+.plan-pro .btn-store{background:#fff;color:#0B0D12}
+.plan-pro .btn-store svg{fill:#0B0D12}
+.price-note{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+
+/* ---------- Support ---------- */
+.support-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:900px){.support-grid{grid-template-columns:1fr}}
+.faq{background:var(--card);border-radius:22px;border:1px solid var(--rule-2);box-shadow:var(--shadow-md);overflow:hidden}
+.faq details{border-top:1px solid var(--rule)}
+.faq details:first-child{border-top:0}
+.faq summary{
+  list-style:none;cursor:pointer;display:grid;grid-template-columns:40px 1fr 24px;align-items:center;gap:8px;
+  padding:22px 24px;font-weight:620;font-size:17px;letter-spacing:-.012em;
+}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{background:color-mix(in srgb,var(--paper-2) 55%,transparent)}
+.faq summary .q{font:500 12px/1 var(--mono);color:var(--ink-3)}
+.faq summary .chev{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--paper-2);transition:transform .25s}
+.faq summary .chev svg{width:11px;height:11px;fill:none;stroke:var(--ink-2);stroke-width:2.4;stroke-linecap:round}
+.faq details[open] summary .chev{transform:rotate(45deg);background:var(--amber)}
+.faq details[open] summary .chev svg{stroke:#3B2600}
+.faq .ans{padding:0 24px 24px 72px;color:var(--ink-2);font-size:15.5px}
+@media (max-width:560px){.faq .ans{padding-left:24px}}
+.faq .ans p{margin:0 0 12px}
+.faq .ans ol{margin:4px 0 14px;padding-left:20px;display:grid;gap:6px}
+.faq .ans ol li::marker{font-family:var(--mono);color:var(--ink-3);font-size:.9em}
+.faq kbd{font-size:.85em;padding:1px 6px;border-radius:5px;background:var(--paper-2);border:1px solid var(--rule)}
+.path{display:inline-flex;flex-wrap:wrap;align-items:center;gap:5px;margin:2px 0 4px;vertical-align:middle}
+.path span{font:600 12.5px/1 var(--sans);padding:6px 9px;border-radius:7px;background:var(--paper-2);border:1px solid var(--rule);color:var(--ink);box-shadow:0 1px 0 var(--rule)}
+.path i{font-style:normal;color:var(--ink-3);font-size:12px}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:12px;background:color-mix(in srgb,var(--amber) 13%,var(--card));border:1px solid color-mix(in srgb,var(--amber) 35%,transparent);font-size:14px;color:var(--ink)}
+.callout svg{flex:none;width:18px;height:18px;margin-top:1px;fill:none;stroke:var(--amber-ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.contact{position:sticky;top:88px;display:grid;gap:16px}
+@media (max-width:900px){.contact{position:static}}
+.contact-card{background:var(--ink);color:var(--paper);border-radius:22px;padding:30px 28px;box-shadow:var(--shadow-lg);position:relative;overflow:hidden}
+@media (prefers-color-scheme: dark){.contact-card{background:#E9EDF3;color:#0F1B2D}}
+.contact-card::after{content:"";position:absolute;right:-50px;top:-50px;width:180px;height:180px;border-radius:44px;border:16px solid color-mix(in srgb,var(--cyan) 30%,transparent);border-left-color:transparent;transform:rotate(12deg)}
+.contact-card h3{font-family:var(--serif);font-weight:500;font-size:30px;letter-spacing:-.02em;margin:0 0 10px;position:relative;z-index:1}
+.contact-card p{margin:0 0 20px;opacity:.82;font-size:15px;position:relative;z-index:1}
+.contact-card .btn{background:var(--paper);color:var(--ink);position:relative;z-index:1}
+@media (prefers-color-scheme: dark){.contact-card .btn{background:#0F1B2D;color:#EEF1F6}}
+.contact-card .btn svg{width:16px;height:16px;fill:currentColor}
+.contact-card .warn{margin-top:20px;padding-top:18px;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);font-size:13.5px;opacity:.9;display:flex;gap:10px;position:relative;z-index:1}
+.contact-card .warn svg{flex:none;width:17px;height:17px;fill:none;stroke:#F4A30E;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:2px}
+.side-card{background:var(--card);border-radius:18px;padding:20px 22px;border:1px solid var(--rule-2);box-shadow:var(--shadow-sm);font-size:14px;color:var(--ink-2)}
+.side-card h4{margin:0 0 6px;font-size:14.5px;color:var(--ink);font-weight:650}
+.side-card p{margin:0}
+
+/* ---------- Closing ---------- */
+.closing{padding:120px 0 90px;text-align:center}
+.closing .icon-xl{width:112px;height:112px;margin:0 auto 26px;filter:drop-shadow(0 18px 30px rgba(10,40,100,.25))}
+.closing h2{max-width:14em;margin:0 auto}
+.closing p{color:var(--ink-2);margin:16px auto 30px;max-width:34em;font-size:17.5px}
+.closing .cta-row{justify-content:center}
+
+/* ---------- Footer ---------- */
+footer{border-top:1px solid var(--rule);padding:36px 0 48px;font-size:13.5px;color:var(--ink-3)}
+footer .wrap{display:grid;grid-template-columns:1fr auto;gap:20px 40px;align-items:center}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 22px}
+footer nav a{color:var(--ink-2)}
+footer .legal{grid-column:1/-1;font-size:12px;line-height:1.55;max-width:70em;margin:0}
+@media (max-width:700px){footer .wrap{grid-template-columns:1fr}}
+
+/* reveal */
+.js .reveal{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.js .reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .js .reveal{opacity:1;transform:none}
+}
+</style>
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- Reusable symbols -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FBF6EF"/><stop offset="1" stop-color="#F1E8DC"/>
+    </linearGradient>
+    <linearGradient id="g-outer" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1A5FD6"/><stop offset="1" stop-color="#0740A8"/>
+    </linearGradient>
+    <linearGradient id="g-inner" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1CC6F7"/><stop offset="1" stop-color="#08A6E2"/>
+    </linearGradient>
+    <linearGradient id="g-amber" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FBB22A"/><stop offset="1" stop-color="#EE9A06"/>
+    </linearGradient>
+    <filter id="f-soft" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="1.1" stdDeviation=".9" flood-color="#0A2A66" flood-opacity=".22"/>
+    </filter>
+  </defs>
+  <!-- Rhythm Window app icon -->
+  <symbol id="ud-icon" viewBox="0 0 100 100">
+    <rect x="6" y="6" width="88" height="88" rx="22" fill="url(#g-tile)"/>
+    <rect x="6.5" y="6.5" width="87" height="87" rx="21.5" fill="none" stroke="#000" stroke-opacity=".06"/>
+    <g filter="url(#f-soft)" fill="none" stroke-linecap="round">
+      <path d="M70 18H35A18 18 0 0 0 17 36V65A18 18 0 0 0 35 83H65A18 18 0 0 0 83 65V40.5" stroke="url(#g-outer)" stroke-width="9"/>
+      <path d="M60.5 30H40.5A12.5 12.5 0 0 0 28 42.5V57.5A12.5 12.5 0 0 0 40.5 70H58A12.5 12.5 0 0 0 70.5 57.5V40.5" stroke="url(#g-inner)" stroke-width="7.5"/>
+      <rect x="68.5" y="25.5" width="16" height="7.5" rx="3.75" fill="url(#g-amber)" stroke="none"/>
+    </g>
+  </symbol>
+  <!-- Menu-bar template glyph (monochrome) -->
+  <symbol id="ud-glyph" viewBox="0 0 100 100">
+    <g fill="none" stroke="currentColor" stroke-linecap="round">
+      <path d="M66 10H32A22 22 0 0 0 10 32V68A22 22 0 0 0 32 90H68A22 22 0 0 0 90 68V44" stroke-width="12"/>
+      <path d="M56 32H44A12 12 0 0 0 32 44V56A12 12 0 0 0 44 68H56A12 12 0 0 0 68 56V46" stroke-width="11"/>
+    </g>
+    <rect x="66" y="18" width="24" height="12" rx="6" fill="currentColor"/>
+  </symbol>
+  <symbol id="apple" viewBox="0 0 24 24"><path d="M18.71 19.5c-.83 1.24-1.710 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.530 0-2 .77-3.27.82-1.310.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></symbol>
+  <symbol id="plus" viewBox="0 0 12 12"><path d="M6 1.5v9M1.5 6h9"/></symbol>
+  <symbol id="github" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.780-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.020.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></symbol>
+  <symbol id="alert" viewBox="0 0 24 24"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.5v.01"/></symbol>
+</svg>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Usage Dog home">
+      <svg width="34" height="34" aria-hidden="true"><use href="#ud-icon"/></svg>
+      <span><b>Usage Dog</b><small>by Rhythmlag</small></span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#support">Support</a>
+      <a href="privacy.html">Privacy</a>
+      <a class="btn btn-primary btn-sm" href="https://apps.apple.com/app/id6843186329">Get Usage Dog</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<!-- ================================================================ HERO -->
+<section class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div class="reveal">
+        <span class="eyebrow">
+          <span class="pill"><svg aria-hidden="true"><use href="#apple"/></svg>macOS</span>
+          A menu bar app by Rhythmlag
+        </span>
+        <h1>Every AI quota, <em>one glance</em> away<span class="tick" aria-hidden="true"></span></h1>
+        <p class="lede">Usage Dog sits quietly in your Mac's menu bar and keeps watch over the limits on your AI subscriptions — session windows, weekly caps and credits across Claude, Codex, Antigravity, Kimi Code, MiniMax, T3 Chat and your CLIProxyAPI hubs. So you never hit a wall mid&#8209;thought.</p>
+        <div class="cta-row">
+          <a class="btn btn-store" href="https://apps.apple.com/app/id6843186329" aria-label="Download on the Mac App Store">
+            <svg aria-hidden="true"><use href="#apple"/></svg>
+            <span><small>Download on the</small><strong>Mac App Store</strong></span>
+          </a>
+          <a class="btn btn-ghost" href="#support">Support &amp; FAQ</a>
+        </div>
+        <p class="cta-note"><b>Free</b> for unlimited accounts · <b>Pro</b> on the Mac App Store for groups &amp; per-account toggles</p>
+      </div>
+
+      <!-- Desktop scene -->
+      <div class="scene reveal" role="group" aria-label="Interactive preview of the Usage Dog menu bar popover (sample data)">
+        <div class="menubar">
+          <svg class="apple" aria-hidden="true"><use href="#apple"/></svg>
+          <span class="appname">Finder</span>
+          <span class="hide-sm">File</span><span class="hide-sm">Edit</span><span class="hide-sm">View</span>
+          <div class="m-right">
+            <button class="tray" id="tray" aria-expanded="true" aria-controls="popover" aria-label="Toggle Usage Dog popover">
+              <svg aria-hidden="true"><use href="#ud-glyph"/></svg>
+              <span id="trayPct">42%</span>
+            </button>
+            <svg class="hide-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.3a9.5 9.5 0 0 1 13 0M8.6 15.5a5 5 0 0 1 6.8 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg>
+            <svg viewBox="0 0 28 24" aria-hidden="true" style="width:24px"><rect x="2" y="7" width="20" height="10" rx="3"/><rect x="4.5" y="9.5" width="12" height="5" rx="1.2" fill="currentColor" stroke="none"/><path d="M24.5 10.5v3"/></svg>
+            <span class="clock" id="clock">Mon 14:41</span>
+          </div>
+        </div>
+
+        <div class="popover" id="popover" role="dialog" aria-label="Usage Dog" style="width:min(330px,calc(100% - 28px));right:clamp(10px,5%,36px);padding:0;overflow:hidden;border-radius:16px;">
+          <img
+            src="assets/panel-en-masked.png"
+            alt="Usage Dog macOS menu bar panel"
+            style="width:100%;height:auto;display:block;"
+          />
+        </div>
+
+        <p class="scene-caption"><b>Try it.</b> Click the menu bar item to show or hide the panel.</p>
+      </div>
+    </div>
+
+    <dl class="spec reveal">
+      <div><dt>Lives in</dt><dd>Your menu bar</dd></div>
+      <div><dt>Credentials</dt><dd>macOS Keychain</dd></div>
+      <div><dt>Analytics</dt><dd>None. Ever.</dd></div>
+      <div><dt>Plans</dt><dd>Free · Pro via App Store</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- =========================================================== PROVIDERS -->
+<section class="providers" aria-label="Supported providers">
+  <div class="wrap">
+    <div class="row">
+      <span class="lbl">Keeps watch over</span>
+      <span class="chip"><span class="mark" style="background:#C96442" aria-hidden="true">Cl</span>Claude</span>
+      <span class="chip"><span class="mark" style="background:#1E1E1E" aria-hidden="true">Cx</span>Codex</span>
+      <span class="chip"><span class="mark" style="background:#3B6CF6" aria-hidden="true">Ag</span>Antigravity</span>
+      <span class="chip"><span class="mark" style="background:#111827" aria-hidden="true">Ki</span>Kimi Code</span>
+      <span class="chip"><span class="mark" style="background:#E2445C" aria-hidden="true">Mm</span>MiniMax</span>
+      <span class="chip"><span class="mark" style="background:#A23E8C" aria-hidden="true">T3</span>T3 Chat</span>
+      <span class="chip"><span class="mark" style="background:#0F766E" aria-hidden="true">Hb</span>CLIProxyAPI hubs</span>
+    </div>
+    <p class="fine">Provider names are trademarks of their respective owners. Usage Dog is an independent app by Rhythmlag and is not affiliated with, sponsored or endorsed by any of them.</p>
+  </div>
+</section>
+
+<!-- ============================================================ FEATURES -->
+<section class="block" id="features">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-no">01<b>Why Usage Dog</b></div>
+      <div>
+        <h2>A calm little window onto <em>every</em> limit you pay for.</h2>
+        <p class="sec-sub">No dashboards to open, no tabs to refresh. Your quotas wait in the menu bar, read straight from each provider, and stay on your Mac.</p>
+      </div>
+    </div>
+
+    <div class="features">
+      <article class="feature reveal">
+        <span class="num">i.</span>
+        <div class="art" aria-hidden="true">
+          <div class="mini-bars">
+            <div><span class="mark" style="background:#C96442">Cl</span><span class="b"><i style="width:42%"></i></span>42%</div>
+            <div><span class="mark" style="background:#1E1E1E">Cx</span><span class="b"><i style="width:18%"></i></span>18%</div>
+            <div><span class="mark" style="background:#3B6CF6">Ag</span><span class="b"><i style="width:76%;background:linear-gradient(90deg,#E89B0C,#F4A30E)"></i></span>76%</div>
+          </div>
+        </div>
+        <h3>Every provider, one popover</h3>
+        <p>Session windows, weekly caps, monthly credits and reset times — side by side, in one consistent layout.</p>
+        <ul>
+          <li>Claude, Codex, Antigravity, Kimi Code, MiniMax, T3 Chat</li>
+          <li>Pool many accounts behind a CLIProxyAPI hub</li>
+          <li>Reads your local Antigravity folder when you point it there</li>
+        </ul>
+      </article>
+
+      <article class="feature reveal">
+        <span class="num">ii.</span>
+        <div class="art" aria-hidden="true">
+          <div class="keychain">
+            <div class="k"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M14 9l2 2"/></svg></div>
+            <div class="lines"><span></span><span></span><span></span><em>one item per account</em></div>
+          </div>
+        </div>
+        <h3>Private by construction</h3>
+        <p>Tokens and keys you add live in Usage Dog's own macOS Keychain items — never on our servers, never in iCloud sync.</p>
+        <ul>
+          <li>Reads nothing that belongs to other apps</li>
+          <li>Provider responses are never written to disk</li>
+          <li>Removing an account deletes its Keychain item</li>
+        </ul>
+      </article>
+
+      <article class="feature reveal">
+        <span class="num">iii.</span>
+        <div class="art" aria-hidden="true">
+          <div class="zero">0</div>
+          <div class="zero-cap">analytics · trackers · crash uploads</div>
+        </div>
+        <h3>Zero telemetry</h3>
+        <p>Usage Dog sends no analytics and no crash reports. It only talks to the provider APIs your accounts need — nothing else.</p>
+        <ul>
+          <li>Diagnostics stay in the local macOS log</li>
+          <li>No Rhythmlag account, no sign-up</li>
+          <li>Privacy Mode hides names while screen sharing</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="also reveal">
+      <div><h4>Glanceable menu bar</h4><p>Your tightest limit, right next to the clock. Click for the full picture.</p></div>
+      <div><h4>Privacy Mode</h4><p>While your screen is shared or recorded, usage and account names step out of view.</p></div>
+      <div><h4>A command line, too</h4><p><code>usage-dog</code> prints the last fetched limits — offline, no Keychain access.</p></div>
+      <div><h4>Native &amp; light</h4><p>Built for macOS. Light and dark appearance, at home beside your other menu extras.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================= PRICING -->
+<section class="block" id="pricing">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-no">02<b>Pricing</b></div>
+      <div>
+        <h2>Unlimited accounts for free. <em>Pro</em> to organize &amp; filter.</h2>
+        <p class="sec-sub">Monitor as many accounts as you want on the free tier—all kept active in one list. Upgrade to Pro for custom groups and per-provider hide or pause toggles.</p>
+      </div>
+    </div>
+
+    <div class="plans">
+      <article class="plan-card reveal">
+        <span class="tier">Free</span>
+        <div class="amount">Free <small>included</small></div>
+        <p class="desc">Monitor all your AI subscriptions in one always-on list.</p>
+        <ul>
+          <li><svg aria-hidden="true"><use href="#check"/></svg>Unlimited accounts &amp; all providers</li>
+          <li><svg aria-hidden="true"><use href="#check"/></svg>Menu bar glance, popover &amp; CLI</li>
+          <li><svg aria-hidden="true"><use href="#check"/></svg>Keychain storage, zero analytics</li>
+        </ul>
+        <p class="fine" style="margin-top:12px;text-align:left">All added accounts stay active and visible (remove an account to stop monitoring it). Custom groups require Pro.</p>
+        <div class="foot">
+          <a class="btn btn-ghost" href="https://apps.apple.com/app/id6843186329">Download free</a>
+        </div>
+      </article>
+
+      <article class="plan-card plan-pro reveal">
+        <span class="badge"><i aria-hidden="true"></i>Usage Dog Pro</span>
+        <span class="tier">Pro</span>
+        <div class="amount">Pro <small>Monthly or Yearly</small></div>
+        <p class="desc">Custom groups, sidebar tabs, and per-account hide or pause toggles.</p>
+        <ul>
+          <li><svg aria-hidden="true"><use href="#check"/></svg>Custom groups &amp; sidebar tabs</li>
+          <li><svg aria-hidden="true"><use href="#check"/></svg>Hide or pause individual providers &amp; accounts without deleting</li>
+          <li><svg aria-hidden="true"><use href="#check"/></svg>Everything in Free (unlimited accounts &amp; hubs)</li>
+          <li><svg aria-hidden="true"><use href="#check"/></svg>Supports an independent Mac developer</li>
+        </ul>
+        <div class="foot">
+          <a class="btn btn-store" href="https://apps.apple.com/app/id6843186329" aria-label="Get Usage Dog Pro on the Mac App Store">
+            <svg aria-hidden="true"><use href="#apple"/></svg>
+            <span><small>Subscribe in the</small><strong>Mac App Store</strong></span>
+          </a>
+          <p>Pricing shown in your local Mac App Store</p>
+        </div>
+      </article>
+    </div>
+    <p class="price-note reveal">Subscriptions are purchased and managed through your Apple Account, priced in your local Mac App Store currency, and renew automatically until cancelled in <a href="https://apps.apple.com/account/subscriptions">Apple subscription settings</a>.</p>
+  </div>
+</section>
+
+<!-- ============================================================= SUPPORT -->
+<section class="block" id="support">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-no">03<b>Support</b></div>
+      <div>
+        <h2>Something not right? <em>Let's fix it.</em></h2>
+        <p class="sec-sub">Most answers are a click or two away in <strong>Accounts</strong>. If they aren't, Rhythmlag reads every report.</p>
+      </div>
+    </div>
+
+    <div class="support-grid">
+      <div class="faq reveal">
+        <details open id="quota">
+          <summary><span class="q">Q.01</span>A quota is missing or out of date<span class="chev" aria-hidden="true"><svg><use href="#plus"/></svg></span></summary>
+          <div class="ans">
+            <p>Open <span class="path"><span>Accounts</span></span> and check the account's connection. Then, depending on how it's connected:</p>
+            <ol>
+              <li><strong>Signed-in or API-key accounts</strong> — reconnect if the provider's sign-in or key has expired.</li>
+              <li><strong>CLIProxyAPI hub accounts</strong> — confirm the hub is running and reachable, and that its management key is still valid.</li>
+              <li><strong>Antigravity</strong> — make sure the local Antigravity folder you chose is still the one your sign-in uses.</li>
+            </ol>
+            <p>Then refresh from the popover (<kbd>⌘R</kbd>). Providers occasionally change how they report limits; if a value still looks wrong, please let us know.</p>
+          </div>
+        </details>
+
+        <details id="pro">
+          <summary><span class="q">Q.02</span>My Pro subscription is missing<span class="chev" aria-hidden="true"><svg><use href="#plus"/></svg></span></summary>
+          <div class="ans">
+            <p>Restore it from inside the app:</p>
+            <div class="path" role="img" aria-label="Accounts, then Add Account, then View Pro Plans, then Restore Purchases">
+              <span>Accounts</span><i>›</i><span>Add Account</span><i>›</i><span>View Pro Plans…</span><i>›</i><span>Restore Purchases</span>
+            </div>
+            <p style="margin-top:12px">Make sure you're signed in to the Mac App Store with the same Apple Account you subscribed with. You can see and manage active subscriptions in <a href="https://apps.apple.com/account/subscriptions">Apple subscription settings</a>.</p>
+          </div>
+        </details>
+
+        <details id="disconnect">
+          <summary><span class="q">Q.03</span>How do I disconnect a provider?<span class="chev" aria-hidden="true"><svg><use href="#plus"/></svg></span></summary>
+          <div class="ans">
+            <p>Open <span class="path"><span>Accounts</span></span> and remove the account or hub. Usage Dog deletes the matching credential from its Keychain items right away. You may also want to revoke the token or key on the provider's own website.</p>
+          </div>
+        </details>
+
+        <details id="privacy-q">
+          <summary><span class="q">Q.04</span>What does Usage Dog collect?<span class="chev" aria-hidden="true"><svg><use href="#plus"/></svg></span></summary>
+          <div class="ans">
+            <p>Nothing is sent to Rhythmlag. Credentials you add stay in the app's own macOS Keychain items, and it only contacts the provider APIs your accounts need. Read the full <a href="privacy.html">Privacy Policy</a>.</p>
+          </div>
+        </details>
+
+        <details id="contact">
+          <summary><span class="q">Q.05</span>How do I contact Rhythmlag?<span class="chev" aria-hidden="true"><svg><use href="#plus"/></svg></span></summary>
+          <div class="ans">
+            <p>Open a <a href="https://github.com/EinProfispieler/usage-dog-support/issues/new">new issue on GitHub</a> with your macOS version, the provider involved and what you expected to see.</p>
+            <div class="callout" role="note">
+              <svg aria-hidden="true"><use href="#alert"/></svg>
+              <span>GitHub issues are <strong>public</strong>. Never post tokens, API keys, receipts, account emails or other identifiers. Mask emails like <code class="mono">***@gmail.com</code>.</span>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <aside class="contact reveal" aria-label="Contact">
+        <div class="contact-card">
+          <h3>Contact Rhythmlag</h3>
+          <p>Bug, provider request, or a quota that looks off? Open an issue and we'll take a look.</p>
+          <a class="btn" href="https://github.com/EinProfispieler/usage-dog-support/issues/new">
+            <svg aria-hidden="true"><use href="#github"/></svg>Open a GitHub issue
+          </a>
+          <div class="warn">
+            <svg aria-hidden="true"><use href="#alert"/></svg>
+            <span>Issues are public. Don't share tokens, keys, receipts or identifiers.</span>
+          </div>
+        </div>
+        <div class="side-card">
+          <h4>Manage your subscription</h4>
+          <p>Change plans or cancel anytime in <a href="https://apps.apple.com/account/subscriptions">Apple subscription settings</a>.</p>
+        </div>
+        <div class="side-card">
+          <h4>Privacy</h4>
+          <p>How credentials are stored and what's never sent: <a href="privacy.html">Privacy Policy</a>.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================= CLOSING -->
+<section class="closing">
+  <div class="wrap reveal">
+    <svg class="icon-xl" aria-hidden="true"><use href="#ud-icon"/></svg>
+    <h2>Let the dog <em>keep watch.</em></h2>
+    <p>Unlimited accounts for free. Upgrade to Pro in the Mac App Store for custom groups and per-account controls.</p>
+    <div class="cta-row">
+      <a class="btn btn-store" href="https://apps.apple.com/app/id6843186329" aria-label="Download on the Mac App Store">
+        <svg aria-hidden="true"><use href="#apple"/></svg>
+        <span><small>Download on the</small><strong>Mac App Store</strong></span>
+      </a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <svg width="28" height="28" aria-hidden="true"><use href="#ud-icon"/></svg>
+      <span><b>Usage Dog</b><small>© 2026 Rhythmlag</small></span>
+    </a>
+    <nav aria-label="Footer">
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#support">Support</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="https://github.com/EinProfispieler/usage-dog-support/issues/new">Contact</a>
+    </nav>
+    <p class="legal">© 2026 Rhythmlag. Apple, Mac, macOS and Mac App Store are trademarks of Apple Inc. Claude, Codex, Antigravity, Kimi Code, MiniMax, T3 Chat and CLIProxyAPI are trademarks of their respective owners; Usage Dog is not affiliated with or endorsed by them. Preview data on this page is illustrative.</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* Sample accounts — masked, illustrative only */
+  $("#trayPct").textContent = "92%";
+
+  /* Live menu bar clock */
+  const clock = $("#clock");
+  const setClock = () => {
+    const d = new Date();
+    clock.textContent = d.toLocaleDateString("en-US", { weekday:"short" }) + " " +
+      String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  };
+  setClock(); setInterval(setClock, 15000);
+
+  /* Tray toggles popover */
+  const tray = $("#tray"), pop = $("#popover");
+  tray.addEventListener("click", () => {
+    const open = tray.getAttribute("aria-expanded") !== "true";
+    tray.setAttribute("aria-expanded", String(open));
+    pop.classList.toggle("closed", !open);
+    pop.toggleAttribute("inert", !open);
+  });
+
+
+  /* Deep links open the matching FAQ (e.g. #pro, #quota, #disconnect, #contact) */
+  const openHash = () => {
+    const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (el && el.tagName === "DETAILS") el.open = true;
+  };
+  addEventListener("hashchange", openHash); openHash();
+
+  /* Nav hairline + scroll reveal */
+  const nav = $("#nav");
+  const onScroll = () => nav.classList.toggle("scrolled", scrollY > 8);
+  addEventListener("scroll", onScroll, { passive:true }); onScroll();
+
+  if ("IntersectionObserver" in window && !reduce) {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+    }), { rootMargin:"0px 0px -8% 0px", threshold:.08 });
+    $$(".reveal").forEach(el => io.observe(el));
+  } else {
+    $$(".reveal").forEach(el => el.classList.add("in"));
+  }
+})();
+</script>
+</body>
+</html>
